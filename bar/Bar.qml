@@ -2,7 +2,6 @@ import Quickshell
 import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
-import "modules"
 import qs
 import qs.bar.modules
 
@@ -40,7 +39,7 @@ Scope {
                 }
 
                 RowLayout {
-                    id: left
+                    id: leftModules
 
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
@@ -50,7 +49,8 @@ Scope {
                 }
 
                 RowLayout {
-                    readonly property real sideWidth: Math.max(left.width, right.width)
+                    id: middleModules
+                    readonly property real sideWidth: Math.max(leftModules.width, rightModules.width)
 
                     anchors.centerIn: parent
                     anchors.verticalCenter: parent.verticalCenter
@@ -64,17 +64,18 @@ Scope {
                 }
 
                 RowLayout {
-                    id: right
+                    id: rightModules
 
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 8
                     Tray {}
                     VPN {}
-                    CpuInfo {}
-                    GpuInfo {}
-                    SystemInfo {}
+                    CPU {}
+                    GPU {}
+                    System {}
                     Weather {}
+                    Date {}
                     Clock {}
                 }
             }
