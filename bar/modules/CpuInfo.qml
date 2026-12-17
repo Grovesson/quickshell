@@ -1,9 +1,12 @@
-import Quickshell
 import Quickshell.Io
 import QtQuick
+import qs
 
-Scope {
+Readout {
     id: cpu
+
+    text: `CPU:${utilization}%/${temperature}°C`
+    color: cpu.temperature > 80 ? Theme.danger : cpu.temperature > 60 ? Theme.warning : Theme.text
 
     property int utilization: 0
     property int temperature: 0

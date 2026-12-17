@@ -1,9 +1,12 @@
-import Quickshell
 import Quickshell.Io
 import QtQuick
+import qs
 
-Scope {
+Readout {
     id: gpu
+
+    text: `GPU:${utilization}%/${temperature}°C`
+    color: gpu.temperature > 80 ? Theme.danger : gpu.temperature > 60 ? Theme.warning : Theme.text
 
     property int utilization: 0
     property int temperature: 0

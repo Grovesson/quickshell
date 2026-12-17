@@ -1,11 +1,10 @@
 import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Layouts
+import qs
 
 RowLayout {
     id: workspaces
-
-    required property Theme barTheme
 
     spacing: 0
 
@@ -23,15 +22,15 @@ RowLayout {
 
             Layout.preferredWidth: workspaceLabel.implicitWidth + 8
             Layout.preferredHeight: 30
-            color: modelData.urgent ? workspaces.barTheme.warning : "transparent"
+            color: modelData.urgent ? Theme.warning : "transparent"
 
             Text {
                 id: workspaceLabel
                 anchors.centerIn: parent
                 text: workspaceButton.modelData.id.toString()
-                color: workspaces.barTheme.text
-                font.pixelSize: workspaces.barTheme.fontSize
-                font.family: workspaces.barTheme.fontFamily
+                color: Theme.accent
+                font.pixelSize: Theme.fontSize
+                font.family: Theme.fontFamily
                 font.bold: true
                 opacity: workspaceButton.isActive ? 1 : 0.5
             }

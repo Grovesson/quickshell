@@ -1,26 +1,32 @@
-import Quickshell
 import Quickshell.Io
 import QtQuick
+import QtQuick.Layouts
+import qs
 
-Scope {
+RowLayout {
     id: info
 
     property int memUtil: 0
     property int diskUtil: 0
-    property int volumeLevel: 0
-    property string kernelVersion: "Linux"
 
-    Process {
-        command: ["uname", "-r"]
-        stdout: SplitParser {
-            onRead: data => {
-                const version = data.trim();
-                if (version)
-                    info.kernelVersion = version;
-            }
-        }
+    spacing: 8
 
-        Component.onCompleted: running = true
+    function usageColor(percent: real): color {
+        if (percent > 80)
+            return Theme.danger;
+        if (percent > 60)
+            return Theme.warning;
+        return Theme.text;
+    }
+
+    Readout {
+        text: `Mem:${info.memUtil}%`
+        color: info.usageColor(info.memUtil)
+    }
+
+    Readout {
+        text: `Disk:${info.diskUtil}%`
+        color: info.usageColor(info.diskUtil)
     }
 
     Process {
@@ -50,19 +56,6 @@ Scope {
         }
     }
 
-    Process {
-        id: volProc
-        command: ["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"]
-
-        stdout: SplitParser {
-            onRead: data => {
-                const match = data.match(/Volume:\s*([\d.]+)/);
-                if (match)
-                    info.volumeLevel = Math.round(Number(match[1]) * 100);
-            }
-        }
-    }
-
     Timer {
         interval: 2000
         running: true
@@ -72,7 +65,6 @@ Scope {
         onTriggered: {
             memProc.running = true;
             diskProc.running = true;
-            volProc.running = true;
         }
     }
 }
