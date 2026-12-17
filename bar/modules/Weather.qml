@@ -225,7 +225,7 @@ Rectangle {
         const defaultIcon = current.is_day === 0 ? condition.night ?? condition.icon : condition.icon;
         const icon = band.icons?.[condition.key] ?? defaultIcon;
 
-        return [icon, band.extra, `${degrees}°C`].filter(Boolean).join("");
+        return [icon, band.extra, `${degrees}°C`].filter(Boolean).join(" ");
     }
 
     function temperatureColor(temp: real): color {
