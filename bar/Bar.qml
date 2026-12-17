@@ -44,6 +44,7 @@ Scope {
 
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
+                    spacing: 8
 
                     Workspaces {}
                 }
@@ -52,6 +53,7 @@ Scope {
                     readonly property real sideWidth: Math.max(left.width, right.width)
 
                     anchors.centerIn: parent
+                    anchors.verticalCenter: parent.verticalCenter
                     width: Math.max(0, parent.width - 2 * sideWidth - 32)
                     clip: true
 
@@ -67,6 +69,7 @@ Scope {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 8
+                    Tray {}
 
                     VPN {}
                     CpuInfo {}
