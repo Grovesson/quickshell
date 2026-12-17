@@ -4,9 +4,7 @@ import qs
 
 Text {
     id: root
-
     property bool vpnActive: false
-
     text: "VPN"
     color: Theme.accent
     font.family: Theme.fontFamily

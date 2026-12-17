@@ -2,7 +2,7 @@ import Quickshell.Io
 import QtQuick
 import qs
 
-Readout {
+Text {
     id: weather
 
     // Use oklch kelvin gradient
@@ -32,7 +32,8 @@ Readout {
         const v = Math.max(0, Math.min(1, value));
         return v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
     }
-
+    font.family: Theme.fontFamily
+    font.pixelSize: Theme.fontSize
     text: "..."
     color: weather.temperatureColor(parseFloat(weather.text))
 

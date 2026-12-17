@@ -5,12 +5,9 @@ import qs
 
 RowLayout {
     id: info
-
     property int memUtil: 0
     property int diskUtil: 0
-
     spacing: 8
-
     function usageColor(percent: real): color {
         if (percent > 80)
             return Theme.danger;
@@ -19,12 +16,16 @@ RowLayout {
         return Theme.text;
     }
 
-    Readout {
+    Text {
+        font.family: Theme.fontFamily
+        font.pixelSize: Theme.fontSize
         text: `Mem:${info.memUtil}%`
         color: info.usageColor(info.memUtil)
     }
 
-    Readout {
+    Text {
+        font.family: Theme.fontFamily
+        font.pixelSize: Theme.fontSize
         text: `Disk:${info.diskUtil}%`
         color: info.usageColor(info.diskUtil)
     }

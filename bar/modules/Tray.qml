@@ -37,7 +37,6 @@ RowLayout {
                 menu: button.modelData.menu
 
                 anchor {
-                    window: button.QsWindow.window
                     item: button
                     edges: Edges.Bottom
                     gravity: Edges.Bottom

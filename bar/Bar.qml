@@ -70,7 +70,6 @@ Scope {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 8
                     Tray {}
-
                     VPN {}
                     CpuInfo {}
                     GpuInfo {}
