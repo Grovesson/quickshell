@@ -8,13 +8,14 @@ Scope {
     NotificationServer {
         id: server
 
-        bodySupported: true
+        imageSupported: true
         keepOnReload: false
         onNotification: notification => notification.tracked = true
     }
 
     component CardText: Text {
         width: parent.width
+        visible: text.length > 0
         color: Theme.text
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSize
@@ -31,7 +32,6 @@ Scope {
         margins.top: 8
         margins.right: 8
         exclusiveZone: 0
-        focusable: false
 
         implicitWidth: 360
         implicitHeight: Math.max(1, cards.implicitHeight)
@@ -53,40 +53,106 @@ Scope {
                     id: card
 
                     required property Notification modelData
-                    readonly property real timeout: modelData.expireTimeout
 
+                    readonly property real timeoutMs: modelData.expireTimeout
+                    readonly property bool critical: modelData.urgency === NotificationUrgency.Critical
+                    NumberAnimation on opacity {
+                        from: 0
+                        to: 1
+                        duration: 150
+                        easing.type: Easing.OutCubic
+                    }
                     width: cards.width
                     height: content.implicitHeight + 24
                     radius: 6
                     color: Theme.background
-                    border.color: Theme.accent
+                    border.color: critical ? Theme.warning : Theme.accent
 
-                    Column {
+                    Row {
                         id: content
 
                         x: 12
                         y: 12
                         width: parent.width - 24
-                        spacing: 4
+                        spacing: 12
 
-                        CardText {
-                            text: card.modelData.appName
-                            visible: text.length > 0
-                            maximumLineCount: 1
-                            color: Theme.accent
-                            font.pixelSize: Theme.fontSize - 3
+                        Image {
+                            id: preview
+
+                            readonly property bool hasImage: source.toString() !== ""
+
+                            width: 72
+                            height: 72
+                            source: card.modelData.image
+                            asynchronous: true
+                            fillMode: Image.PreserveAspectFit
+
+                            visible: hasImage
+                            opacity: status === Image.Ready ? 1 : 0
+
+                            Behavior on opacity {
+                                NumberAnimation {
+                                    duration: 150
+                                    easing.type: Easing.OutCubic
+                                }
+                            }
                         }
 
-                        CardText {
-                            text: card.modelData.summary
-                            maximumLineCount: 2
-                            font.bold: true
-                        }
+                        Column {
+                            width: content.width - (preview.hasImage ? preview.width + content.spacing : 0)
+                            spacing: 4
 
-                        CardText {
-                            text: card.modelData.body
-                            visible: text.length > 0
-                            maximumLineCount: 4
+                            Item {
+                                id: appHeader
+
+                                width: parent.width
+                                height: Math.max(appIcon.visible ? appIcon.height : 0, appName.visible ? appName.implicitHeight : 0)
+
+                                Image {
+                                    id: appIcon
+
+                                    width: 14
+                                    height: 14
+                                    anchors.left: parent.left
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    fillMode: Image.PreserveAspectFit
+                                    visible: source.toString() !== "" && status !== Image.Error
+
+                                    source: {
+                                        const icon = card.modelData.appIcon;
+                                        if (!icon)
+                                            return "";
+                                        if (icon.startsWith("file:"))
+                                            return icon;
+                                        if (icon.startsWith("/"))
+                                            return "file://" + icon;
+                                        return Quickshell.iconPath(icon, true);
+                                    }
+                                }
+
+                                CardText {
+                                    id: appName
+
+                                    x: appIcon.visible ? appIcon.width + 6 : 0
+                                    width: appHeader.width - x
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: card.modelData.appName
+                                    maximumLineCount: 1
+                                    color: Theme.accent
+                                    font.pixelSize: Theme.fontSize - 3
+                                }
+                            }
+
+                            CardText {
+                                text: card.modelData.summary
+                                maximumLineCount: 2
+                                font.bold: true
+                            }
+
+                            CardText {
+                                text: card.modelData.body
+                                maximumLineCount: 4
+                            }
                         }
                     }
 
@@ -101,8 +167,9 @@ Scope {
                     }
 
                     Timer {
-                        interval: card.timeout > 0 ? Math.round(card.timeout * 1000) : 5000
-                        running: card.timeout !== 0 && !hover.hovered
+                        // Quickshell v0.3.0 passes through milliseconds.
+                        interval: card.timeoutMs > 0 ? card.timeoutMs : 5000
+                        running: card.timeoutMs !== 0 && !hover.hovered
                         onTriggered: card.modelData.expire()
                     }
                 }

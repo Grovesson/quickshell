@@ -5,7 +5,8 @@ import qs
 Text {
     id: gpu
 
-    text: `GPU:${utilization}%/${temperature}°C`
+    // text: `GPU:${utilization}%/${temperature}°C`
+    text: `GPU:${utilization}%`
     color: gpu.temperature > 80 ? Theme.danger : gpu.temperature > 60 ? Theme.warning : Theme.text
     font.family: Theme.fontFamily
     font.pixelSize: Theme.fontSize

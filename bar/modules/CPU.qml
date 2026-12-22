@@ -5,8 +5,9 @@ import qs
 Text {
     id: cpu
 
-    text: `CPU:${utilization}%/${temperature}°C`
-    color: cpu.temperature > 80 ? Theme.danger : cpu.temperature > 60 ? Theme.warning : Theme.text
+    // text: `CPU:${utilization}%/${temperature}°C`
+    text: `CPU:${utilization}%`
+    color: cpu.temperature > 90 ? Theme.danger : cpu.temperature > 60 ? Theme.warning : Theme.text
     font.family: Theme.fontFamily
     font.pixelSize: Theme.fontSize
     property int utilization: 0

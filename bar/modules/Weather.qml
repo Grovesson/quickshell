@@ -6,9 +6,8 @@ import qs
 Rectangle {
     id: root
 
-    implicitWidth: label.implicitWidth + 12
-    implicitHeight: label.implicitHeight + 4
-    radius: 4
+    implicitWidth: label.implicitWidth
+    implicitHeight: label.implicitHeight
     color: "transparent"
 
     property var current: null
@@ -69,28 +68,6 @@ Rectangle {
         }
     ]
 
-    // First matching upper limit wins. Limits use the displayed integer.
-    // Set extra to "" or omit it to show just the condition icon.
-    readonly property var temperatureBands: [
-        {
-            max: -15,
-            extra: "🥶"
-        },
-        {
-            max: -1
-        },
-        {
-            max: 24
-        },
-        {
-            max: 29
-        },
-        {
-            max: Infinity,
-            extra: "🥵"
-        }
-    ]
-
     Text {
         id: label
 
@@ -98,7 +75,7 @@ Rectangle {
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSize
         color: current ? temperatureColor(current.temperature_2m) : Theme.text
-        text: root.current ? root.weatherLabel() : "—"
+        text: root.current ? root.weatherLabel() : "N/A"
     }
 
     FileView {
@@ -216,16 +193,15 @@ Rectangle {
 
     function weatherLabel(): string {
         const degrees = Math.round(current.temperature_2m);
-        const band = temperatureBands.find(entry => degrees <= entry.max);
         const condition = conditions.find(entry => entry.codes.includes(current.weather_code)) ?? {
             key: "unknown",
             icon: "🌡️"
         };
 
         const defaultIcon = current.is_day === 0 ? condition.night ?? condition.icon : condition.icon;
-        const icon = band.icons?.[condition.key] ?? defaultIcon;
+        const icon = defaultIcon;
 
-        return [icon, band.extra, `${degrees}°C`].filter(Boolean).join(" ");
+        return [icon, `${degrees}°`].filter(Boolean).join(" ");
     }
 
     function temperatureColor(temp: real): color {
