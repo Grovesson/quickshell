@@ -9,7 +9,6 @@ Text {
     color: Theme.text
     font {
         family: "Material Symbols Rounded"
-        pixelSize: Theme.iconSize
         variableAxes: filled ? Theme.iconAxesFilled : Theme.iconAxesFilled
     }
     renderTypeQuality: Text.HighRenderTypeQuality
