@@ -107,30 +107,30 @@ PanelWindow {
 
         Icon {
             id: searchIcon
-
-            x: 16
+            x: parent.radius / 2
             anchors.verticalCenter: parent.verticalCenter
             icon: "search"
             color: Theme.text
+            font {
+                pixelSize: Theme.iconSize * 1.5
+            }
         }
 
         TextInput {
             id: searchField
-
             anchors.verticalCenter: parent.verticalCenter
             anchors.left: searchIcon.right
             anchors.right: parent.right
             anchors.leftMargin: 8
             anchors.rightMargin: 16
-
             focus: true
             clip: true
             color: Theme.text
 
             font {
-                family: Theme.fontFamily
-                pixelSize: Theme.fontSize
-                weight: Theme.fontLight
+                family: Theme.fontFamilyDisplay
+                pixelSize: Theme.fontSize * 1.5
+                weight: 300
             }
 
             Keys.onEscapePressed: Popups.closeAll()
@@ -145,6 +145,7 @@ PanelWindow {
                 text: "Search..."
                 color: Theme.text
                 font: searchField.font
+                opacity: 1 / 3
             }
         }
     }
