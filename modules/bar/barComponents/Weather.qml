@@ -1,225 +1,67 @@
-import Quickshell
-import Quickshell.Io
 import QtQuick
+import qs.components
+import qs.services
 import qs.theme
 
 Rectangle {
     id: root
 
-    implicitWidth: label.implicitWidth
-    implicitHeight: label.implicitHeight
+    implicitWidth: weatherRow.implicitWidth
+    implicitHeight: weatherRow.implicitHeight
     color: "transparent"
 
-    property var current: null
-    property var activeRequest: null
-    property var geocodes: Object.create(null)
+    readonly property var sample: WeatherData.current
 
     readonly property var conditions: [
+        { codes: [0, 1], icon: "clear_day", night: "clear_night" },
         {
-            key: "clear",
-            codes: [0, 1],
-            icon: "☀️",
-            night: "🌙"
-        },
-        {
-            key: "partlyCloudy",
             codes: [2],
-            icon: "⛅"
+            icon: "partly_cloudy_day",
+            night: "partly_cloudy_night"
         },
-        {
-            key: "overcast",
-            codes: [3],
-            icon: "☁️"
-        },
-        {
-            key: "fog",
-            codes: [45, 48],
-            icon: "🌫️"
-        },
-        {
-            key: "drizzle",
-            codes: [51, 53, 55],
-            icon: "🌦️"
-        },
-        {
-            key: "freezingRain",
-            codes: [56, 57, 66, 67],
-            icon: "🧊"
-        },
-        {
-            key: "rain",
-            codes: [61, 63, 65, 80, 81, 82],
-            icon: "🌧️"
-        },
-        {
-            key: "snow",
-            codes: [71, 73, 75, 77, 85, 86],
-            icon: "🌨️"
-        },
-        {
-            key: "storm",
-            codes: [95, 97],
-            icon: "⛈️"
-        },
-        {
-            key: "hail",
-            codes: [96, 99],
-            icon: "⚡"
-        }
+        { codes: [3], icon: "cloudy" },
+        { codes: [45, 48], icon: "foggy" },
+        { codes: [51, 53, 55], icon: "rainy_light" },
+        { codes: [56, 57, 66, 67], icon: "weather_mix" },
+        { codes: [61, 63, 65, 80, 81, 82], icon: "rainy" },
+        { codes: [71, 73, 75, 77, 85, 86], icon: "snowing" },
+        { codes: [95, 97], icon: "thunderstorm" },
+        { codes: [96, 99], icon: "weather_hail" }
     ]
 
-    Text {
-        id: label
+    Row {
+        id: weatherRow
 
         anchors.centerIn: parent
-        font.family: Theme.fontFamily
-        font.pixelSize: Theme.fontSize
-        color: current ? temperatureColor(current.temperature_2m) : Theme.text
-        text: root.current ? root.weatherLabel() : "N/A"
-    }
+        spacing: 4
 
-    FileView {
-        id: locationFile
+        Icon {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: root.sample !== null
+            icon: root.weatherIcon(root.sample)
+            font.pixelSize: Theme.iconSize * 1.5
+        }
 
-        path: Quickshell.shellDir + "/location.conf"
-        onLoaded: Qt.callLater(root.refresh)
-    }
-
-    Timer {
-        interval: 15 * 60 * 1000
-        running: true
-        repeat: true
-        onTriggered: root.refresh()
-    }
-
-    Timer {
-        id: requestTimeout
-
-        interval: 15000
-        onTriggered: {
-            const request = root.activeRequest;
-            root.activeRequest = null;
-            if (request)
-                request.abort();
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            font.family: Theme.fontFamilyDisplay
+            font.pixelSize: Theme.fontSize
+            color: Theme.text
+            text: root.sample
+                ? `${Math.round(root.sample.temperature_2m)}°`
+                : "N/A"
         }
     }
 
-    function refresh() {
-        if (activeRequest || !locationFile.loaded)
-            return;
+    function weatherIcon(sample: var): string {
+        if (!sample)
+            return "";
 
-        const settings = {
-            City: "",
-            Location: ""
-        };
-        for (const line of locationFile.text().split("\n")) {
-            const match = line.match(/^\s*(City|Location)\s*=\s*(.*?)\s*$/);
-            if (match)
-                settings[match[1]] = match[2];
-        }
+        const condition = conditions.find(
+            entry => entry.codes.includes(sample.weather_code)
+        );
+        const dayIcon = condition?.icon ?? "thermostat";
 
-        fetchPlace(settings.Location || settings.City, settings.City);
-    }
-
-    function fetchPlace(place: string, fallback: string) {
-        if (!place)
-            return;
-
-        const parts = place.split(",").map(part => part.trim());
-        if (parts.length === 2 && parts[0] && parts[1]) {
-            const lat = Number(parts[0]);
-            const lon = Number(parts[1]);
-            if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
-                fetchWeather(lat, lon);
-                return;
-            }
-        }
-
-        const cached = geocodes[place];
-        if (cached) {
-            fetchWeather(cached.latitude, cached.longitude);
-            return;
-        }
-
-        const url = "https://geocoding-api.open-meteo.com/v1/search" + `?count=1&name=${encodeURIComponent(place)}`;
-
-        getJson(url, data => {
-            const result = data?.results?.[0];
-            if (result) {
-                root.geocodes[place] = result;
-                root.fetchWeather(result.latitude, result.longitude);
-            } else if (fallback && fallback !== place) {
-                root.fetchPlace(fallback, "");
-            }
-        });
-    }
-
-    function fetchWeather(lat: real, lon: real) {
-        const url = "https://api.open-meteo.com/v1/forecast" + `?latitude=${lat}&longitude=${lon}` + "&current=temperature_2m,weather_code,is_day";
-
-        getJson(url, data => {
-            const sample = data?.current;
-            if (typeof sample?.temperature_2m === "number")
-                root.current = sample;
-        });
-    }
-
-    function getJson(url: string, done: var) {
-        const request = new XMLHttpRequest();
-        request.open("GET", url);
-        root.activeRequest = request;
-
-        request.onreadystatechange = () => {
-            if (request.readyState !== XMLHttpRequest.DONE || root.activeRequest !== request)
-                return;
-
-            requestTimeout.stop();
-            root.activeRequest = null;
-
-            let data = null;
-            if (request.status === 200) {
-                try {
-                    data = JSON.parse(request.responseText);
-                } catch (error) {
-                    console.warn("Weather: invalid JSON:", error);
-                }
-            }
-            done(data);
-        };
-
-        requestTimeout.restart();
-        request.send();
-    }
-
-    function weatherLabel(): string {
-        const degrees = Math.round(current.temperature_2m);
-        const condition = conditions.find(entry => entry.codes.includes(current.weather_code)) ?? {
-            key: "unknown",
-            icon: "🌡️"
-        };
-
-        const defaultIcon = current.is_day === 0 ? condition.night ?? condition.icon : condition.icon;
-        const icon = defaultIcon;
-
-        return [icon, `${degrees}°`].filter(Boolean).join(" ");
-    }
-
-    function temperatureColor(temp: real): color {
-        const t = Math.max(-1, Math.min(1, temp / 30));
-        const chroma = Math.abs(t) * (t < 0 ? 0.07 : 0.09);
-        const hue = (t < 0 ? 250 : 55) * Math.PI / 180;
-        const a = chroma * Math.cos(hue);
-        const b = chroma * Math.sin(hue);
-
-        const l = (0.85 + 0.396338 * a + 0.215804 * b) ** 3;
-        const m = (0.85 - 0.105561 * a - 0.063854 * b) ** 3;
-        const s = (0.85 - 0.089484 * a - 1.291486 * b) ** 3;
-
-        return Qt.rgba(encodeSrgb(4.076742 * l - 3.307712 * m + 0.230970 * s), encodeSrgb(-1.268438 * l + 2.609757 * m - 0.341319 * s), encodeSrgb(-0.004196 * l - 0.703419 * m + 1.707615 * s), 1);
-    }
-
-    function encodeSrgb(value: real): real {
-        const v = Math.max(0, Math.min(1, value));
-        return v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055;
+        return sample.is_day === 0 ? (condition?.night ?? dayIcon) : dayIcon;
     }
 }
