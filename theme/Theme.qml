@@ -6,16 +6,16 @@ Singleton {
     readonly property color background: "#000000"
     readonly property color backgroundAccent: "#1c1c1c"
     readonly property color text: "#c8c8c8"
+    readonly property color textSecondary: '#696969'
     readonly property color accent: "#44a8da"
     readonly property color launcherSelectedBackground: "#2c2c2c"
-    readonly property color launcherSelectedText: "#111827"
     readonly property color warning: "#F56332"
     readonly property color danger: "#EE1A26"
     readonly property string fontFamily: "SF Pro Text" // otf-san-francisco
     readonly property string fontFamilyDisplay: "SF Pro Display" // otf-san-francisco
     readonly property int fontSize: 16
     readonly property int barHeight: 32
-    readonly property int fontLight: 300
+    readonly property int fontLight: 200
     readonly property int fontMedium: 400
     readonly property int fontHeavy: 600
     readonly property int iconSize: 18
