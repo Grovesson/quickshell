@@ -49,7 +49,7 @@ Item {
             font {
                 family: Theme.fontFamilyDisplay
                 pixelSize: 18
-                weight: Theme.fontLight
+                weight: Theme.fontMedium
             }
         }
 
