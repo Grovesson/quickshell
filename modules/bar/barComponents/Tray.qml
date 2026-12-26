@@ -3,13 +3,14 @@ import QtQuick.Shapes
 import Quickshell
 import Quickshell.Services.SystemTray
 import Quickshell.Widgets
-import qs
+import Quickshell.Hyprland
+import qs.theme
 
 Item {
-    id: root
+    id: tray
 
-    implicitHeight: 30
-    implicitWidth: 16
+    implicitHeight: Theme.fontSize * 2
+    implicitWidth: chevron.width
     visible: trayItems.count > 0
 
     onVisibleChanged: {
@@ -21,29 +22,30 @@ Item {
 
     Behavior on progress {
         NumberAnimation {
-            duration: 200
-            easing.type: Easing.InOutCubic
+            duration: 67
+            easing.type: Easing.Linear
         }
     }
 
     MouseArea {
         id: toggle
-
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
-        onClicked: trayPopup.visible = !trayPopup.visible
+        onClicked: {
+            trayPopup.visible = !trayPopup.visible;
+        }
 
         Shape {
             id: chevron
-            readonly property real tipOffset: height * 0.125 * (1 - 2 * root.progress)
+            readonly property real tipOffset: height * 0.125 * (1 - 2 * tray.progress)
             anchors.centerIn: parent
             height: Theme.fontSize
             width: height
             antialiasing: true
 
             ShapePath {
-                strokeColor: Theme.accent
-                strokeWidth: 2
+                strokeColor: Theme.text
+                strokeWidth: 1.6
                 fillColor: "transparent"
                 capStyle: ShapePath.RoundCap
                 joinStyle: ShapePath.RoundJoin
@@ -64,6 +66,13 @@ Item {
         }
     }
 
+    HyprlandFocusGrab {
+        windows: [trayPopup]
+        active: trayPopup.visible
+
+        onCleared: trayPopup.visible = false
+    }
+
     PopupWindow {
         id: trayPopup
 
@@ -71,19 +80,20 @@ Item {
 
         visible: false
         color: "transparent"
-        implicitWidth: icons.implicitWidth + padding * 2
-        implicitHeight: icons.implicitHeight + padding * 2
+        implicitWidth: icons.implicitWidth + 2 * padding
+        implicitHeight: icons.implicitHeight + 2 * padding
 
         anchor {
             item: toggle
-            edges: Edges.Right | Edges.Bottom
-            gravity: Edges.Left | Edges.Bottom
+            edges: Edges.Bottom | Edges.Right
+            gravity: Edges.Bottom | Edges.Left
             adjustment: PopupAdjustment.SlideX
         }
 
         Rectangle {
             anchors.fill: parent
             radius: 10
+            topRightRadius: 0
             color: Theme.background
             border.color: Theme.backgroundAccent
             border.width: 1
@@ -93,7 +103,6 @@ Item {
 
             Grid {
                 id: icons
-
                 anchors.centerIn: parent
                 columns: Math.max(1, Math.min(5, trayItems.count))
                 spacing: 4
@@ -132,7 +141,7 @@ Item {
                             menu: button.modelData.menu
                             anchor {
                                 item: button
-                                edges: root.bottomBar ? Edges.Top : Edges.Bottom
+                                edges: Edges.Bottom
                             }
                         }
 

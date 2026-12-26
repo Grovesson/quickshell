@@ -1,11 +1,10 @@
 import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Layouts
-import qs
+import qs.theme
 
 RowLayout {
     id: workspaces
-
     spacing: 0
 
     Repeater {
@@ -19,7 +18,7 @@ RowLayout {
 
             // Stop flickering when switching between two empty ws'
             visible: isActive || modelData.toplevels.values.length > 0
-            Layout.preferredWidth: workspaceLabel.implicitWidth + 4
+            Layout.preferredWidth: workspaceLabel.implicitWidth + 6
             height: Theme.fontSize * 2
             color: "transparent"
 
@@ -27,10 +26,12 @@ RowLayout {
                 id: workspaceLabel
                 anchors.centerIn: parent
                 text: workspaceButton.modelData.id.toString()
-                color: modelData.urgent ? Theme.warning : Theme.accent
+                color: modelData.urgent ? Theme.warning : Theme.text
                 font.pixelSize: Theme.fontSize
-                font.family: Theme.fontFamily
-                font.bold: true
+                font.family: "SF Pro Mono"
+                font {
+                    weight: 600
+                }
                 opacity: workspaceButton.isActive || modelData.urgent ? 1 : 0.5
             }
 

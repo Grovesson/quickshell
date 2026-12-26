@@ -1,6 +1,6 @@
 import QtQuick
 import Quickshell.Hyprland
-import qs
+import qs.theme
 
 Text {
 

@@ -2,8 +2,8 @@ import Quickshell
 import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
-import qs
-import qs.bar.modules
+import qs.theme
+import qs.modules.bar.barComponents
 
 Scope {
     IdleMonitor {
@@ -17,20 +17,20 @@ Scope {
 
         PanelWindow {
             required property var modelData
-
             screen: modelData
-            implicitHeight: 30
+            implicitHeight: Theme.barHeight
             color: Theme.background
-
             anchors {
                 top: true
                 left: true
                 right: true
             }
             Item {
+                id: bar
                 anchors.fill: parent
                 opacity: idleMonitor.isIdle ? 0.25 : 1
-
+                anchors.leftMargin: 8
+                anchors.rightMargin: 8
                 Behavior on opacity {
                     NumberAnimation {
                         duration: 200
@@ -63,6 +63,7 @@ Scope {
                     GPU {}
                     Memory {}
                     Disk {}
+                    VPN {}
                     Tray {}
                 }
             }

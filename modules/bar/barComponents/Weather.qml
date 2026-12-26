@@ -1,7 +1,7 @@
 import Quickshell
 import Quickshell.Io
 import QtQuick
-import qs
+import qs.theme
 
 Rectangle {
     id: root

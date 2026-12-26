@@ -1,6 +1,6 @@
 import QtQuick
 import Quickshell.Io
-import qs
+import qs.theme
 
 Text {
     id: root

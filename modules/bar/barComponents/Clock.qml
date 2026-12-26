@@ -1,6 +1,6 @@
 import Quickshell
 import QtQuick
-import qs
+import qs.theme
 
 Text {
     text: clock.date.toLocaleString(Qt.locale("fi_FI"), "ddd dd MMM hh.mm")

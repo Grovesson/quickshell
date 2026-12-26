@@ -1,16 +1,13 @@
+import QtQuick
 import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Services.Notifications
-import QtQuick
-import qs
+import Quickshell.Services.Notifications as Notifications
+import qs.theme
+import qs.services as Services
 
 Scope {
-    NotificationServer {
+    Services.NotificationServer {
         id: server
-
-        imageSupported: true
-        keepOnReload: false
-        onNotification: notification => notification.tracked = true
     }
 
     component CardText: Text {
@@ -25,7 +22,9 @@ Scope {
     }
 
     PanelWindow {
-        screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0] ?? null
+        screen: Quickshell.screens.find(
+            s => s.name === Hyprland.focusedMonitor?.name
+        ) ?? Quickshell.screens[0] ?? null
 
         anchors.top: true
         anchors.right: true
@@ -52,21 +51,24 @@ Scope {
                 delegate: Rectangle {
                     id: card
 
-                    required property Notification modelData
+                    required property Notifications.Notification modelData
 
-                    readonly property real timeoutMs: modelData.expireTimeout
-                    readonly property bool critical: modelData.urgency === NotificationUrgency.Critical
+                    readonly property int timeoutMs: modelData.expireTimeout
+                    readonly property bool critical:
+                        modelData.urgency === Notifications.NotificationUrgency.Critical
+
+                    width: cards.width
+                    height: content.implicitHeight + 24
+                    radius: 6
+                    color: hover.hovered ? Theme.backgroundAccent : Theme.background
+                    border.color: critical ? Theme.warning : Theme.accent
+
                     NumberAnimation on opacity {
                         from: 0
                         to: 1
                         duration: 150
                         easing.type: Easing.OutCubic
                     }
-                    width: cards.width
-                    height: content.implicitHeight + 24
-                    radius: 6
-                    color: Theme.background
-                    border.color: critical ? Theme.warning : Theme.accent
 
                     Row {
                         id: content
@@ -86,7 +88,6 @@ Scope {
                             source: card.modelData.image
                             asynchronous: true
                             fillMode: Image.PreserveAspectFit
-
                             visible: hasImage
                             opacity: status === Image.Ready ? 1 : 0
 
@@ -99,14 +100,19 @@ Scope {
                         }
 
                         Column {
-                            width: content.width - (preview.hasImage ? preview.width + content.spacing : 0)
+                            width: content.width - (preview.hasImage
+                                ? preview.width + content.spacing
+                                : 0)
                             spacing: 4
 
                             Item {
                                 id: appHeader
 
                                 width: parent.width
-                                height: Math.max(appIcon.visible ? appIcon.height : 0, appName.visible ? appName.implicitHeight : 0)
+                                height: Math.max(
+                                    appIcon.visible ? appIcon.height : 0,
+                                    appName.visible ? appName.implicitHeight : 0
+                                )
 
                                 Image {
                                     id: appIcon
@@ -116,7 +122,8 @@ Scope {
                                     anchors.left: parent.left
                                     anchors.verticalCenter: parent.verticalCenter
                                     fillMode: Image.PreserveAspectFit
-                                    visible: source.toString() !== "" && status !== Image.Error
+                                    visible: source.toString() !== ""
+                                        && status !== Image.Error
 
                                     source: {
                                         const icon = card.modelData.appIcon;
@@ -167,7 +174,6 @@ Scope {
                     }
 
                     Timer {
-                        // Quickshell v0.3.0 passes through milliseconds.
                         interval: card.timeoutMs > 0 ? card.timeoutMs : 5000
                         running: card.timeoutMs !== 0 && !hover.hovered
                         onTriggered: card.modelData.expire()
