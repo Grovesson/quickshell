@@ -57,7 +57,7 @@ Item {
             width: parent.width
             text: appRow.modelData.comment || appRow.modelData.name
             elide: Text.ElideRight
-            color: Theme.text
+            color: Theme.textSecondary
             font {
                 family: Theme.fontFamily
                 pixelSize: 14
